@@ -1,0 +1,565 @@
+body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(ellipse at center, #23272e 50%, #111 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    letter-spacing: 0.01em;
+    overflow: hidden;
+}
+
+#game-container {
+    position: relative;
+    width: 800px;
+    height: 600px;
+    box-shadow: 0 4px 48px #000a, 0 0 0 4px #353f52, 0 0 0 8px #181c22;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+canvas {
+    background: #000;
+    display: block;
+}
+
+#controls {
+    position: absolute;
+    bottom: 26px;
+    left: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    z-index: 30;
+    pointer-events: none;
+}
+
+#health-bar {
+    width: 180px;
+    height: 18px;
+    background: linear-gradient(90deg, #181818 60%, #222 100%);
+    border: 2px solid #b00;
+    border-radius: 5px;
+    box-shadow: 0 2px 8px #0007 inset;
+    overflow: hidden;
+    pointer-events: all;
+}
+
+#health-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #e04040 60%, #f01212 100%);
+    border-radius: 3px 0 0 3px;
+    transition: width 0.18s cubic-bezier(0.5,1,0.89,1.44);
+    box-shadow: 0 0 8px #f002, 0 2px 8px #8215 inset;
+}
+
+#hotbar-container {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-end;
+    min-width: 342px;
+    width: 342px;
+    margin-top: 2px;
+    pointer-events: all;
+}
+
+#hotbar {
+    display: flex;
+    align-items: flex-end;
+    height: 52px;
+    gap: 0;
+    background: rgba(32,26,9, 0.95);
+    border: 2px solid #b28545;
+    border-radius: 8px;
+    min-width: 322px;
+    max-width: 362px;
+    box-shadow: 0 1px 6px #0008 inset, 0 0px 0px #62491a inset;
+    padding: 4px 4px 4px 4px;
+    z-index: 33;
+}
+
+.hotbar-slot {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    background: linear-gradient(180deg,#594c34 0%,#3b3422 100%);
+    border: 2.3px solid #78726c;
+    border-radius: 6px;
+    margin: 2px 2px 2px 2px;
+    box-shadow: 0 0 1px #333,0 0 2px #0007 inset;
+    transition: border 0.17s;
+    cursor: pointer;
+    overflow: visible;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hotbar-slot.selected, .hotbar-slot:focus {
+    border: 2.3px solid #efd981;
+    outline: none;
+    box-shadow: 0 0 7px #efd981, 0 0 2px #624911 inset;
+}
+
+.hotbar-slot .hotbar-key {
+    position: absolute;
+    left: 2px;
+    bottom: 1px;
+    color: #ceb675;
+    font-size: 10px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    text-shadow: 1px 1px #372a14, 0 1px #000;
+    pointer-events: none;
+    z-index: 5;
+}
+
+.hotbar-item {
+    width: 26px;
+    height: 26px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    position: absolute;
+    left: 2px;
+    top: 2px;
+    z-index: 2;
+    transition: filter 0.13s;
+    filter: drop-shadow(0 2px 6px #0006);
+    pointer-events: none;
+    border-radius: 4px;
+}
+
+.hotbar-item.potion {
+    background: none;
+    border-radius: 50%;
+    background-image: url('/tiles/object/2676.png');
+}
+
+.hotbar-item.selected {
+    filter: drop-shadow(0 0 8px #efd981) brightness(1.22);
+}
+
+#inventory-modal {
+    position: absolute;
+    left: 0; top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(11,18,19,0.76);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: all;
+    opacity: 1;
+    transition: opacity 0.16s;
+}
+#inventory-modal.closed {
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+}
+#inventory-modal-inner {
+    background: linear-gradient(130deg, #08090a 40%, #1d212a 98%);
+    border: 2.5px solid #b28545;
+    border-radius: 14px;
+    padding: 18px 30px 22px 30px;
+    box-shadow: 0 4px 48px #000a, 0 1px 32px #352a14a8 inset;
+    min-width: 430px;
+    max-width: 520px;
+    min-height: 390px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#inventory-title {
+    color: #efd981;
+    text-shadow: 0 2px #432d0d;
+    font-size: 26px;
+    letter-spacing: 0.04em;
+    margin-bottom: 8px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    width: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #b28545;
+    padding-bottom: 8px;
+}
+
+#inv-close-btn {
+    color: #e3bb87;
+    font-size: 30px;
+    font-family: serif;
+    margin-left: 3px;
+    line-height: 1.1;
+    cursor: pointer;
+    padding: 0 10px;
+    transition: color 0.13s;
+}
+#inv-close-btn:hover {
+    color: #fcf1bb;
+    text-shadow: 0 2px 3px #987912a6;
+}
+
+#inventory {
+    margin-top: 10px;
+    min-width: 360px;
+    max-width: 400px;
+    min-height: 142px;
+    pointer-events: all;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    z-index: 10;
+}
+
+.diablo-inv-row {
+    display: flex;
+    gap: 0;
+    width: 100%;
+    margin: 0;
+}
+
+.inventory-slot {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(180deg,#413525 0%,#32291b 100%);
+    border: 2.5px solid #78726c;
+    border-radius: 6.5px;
+    box-shadow: 0 0 1px #333,0 0 2px #0007 inset;
+    margin: 4px;
+    position: relative;
+    transition: border 0.16s;
+    cursor: pointer;
+    overflow: visible;
+}
+
+.inventory-slot.selected, .inventory-slot:focus {
+    border: 2.5px solid #efd981;
+    outline: none;
+    box-shadow: 0 0 13px #efd981, 0 0 2px #624911 inset;
+}
+
+.inventory-slot .inv-key {
+    position: absolute;
+    left: 4px;
+    bottom: 2px;
+    color: #ceb675;
+    font-size: 13px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    text-shadow: 1px 1px #372a14, 0 1px #000;
+    pointer-events: none;
+}
+
+.inventory-item {
+    width: 39px;
+    height: 39px;
+    margin: 3.5px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    z-index: 2;
+    transition: filter 0.13s;
+    filter: drop-shadow(0 2px 8px #0006);
+    pointer-events: none;
+    border-radius: 8px;
+}
+
+.inventory-item.potion {
+    background: none;
+    border-radius: 50%;
+    background-image: url('/tiles/object/2676.png');
+}
+
+.inventory-item.selected {
+    filter: drop-shadow(0 0 13px #efd981) brightness(1.22);
+}
+
+#instructions {
+    color: #fff;
+    font-size: 13px;
+    margin-top: 5px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 5px;
+    border-radius: 4px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    letter-spacing: 0.01em;
+    pointer-events: all;
+}
+
+#char-stats {
+    background: rgba(15, 17, 22, 0.9);
+    border: 2px solid #b28545;
+    border-radius: 10px;
+    width: 360px;
+    margin-bottom: 14px;
+    padding: 12px 16px;
+    color: #e0c088;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    box-shadow: 0 2px 10px #000a inset;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    font-size: 14px;
+    text-shadow: 1px 1px #000;
+}
+
+.stat-label {
+    color: #c7a76c;
+}
+
+.stat-value {
+    color: #efd981;
+    font-weight: bold;
+}
+
+.inventory-section {
+    display: flex;
+    flex-direction: column;
+    width: 94%;
+    margin-top: 8px;
+}
+
+.inventory-header {
+    color: #efd981;
+    font-size: 16px;
+    margin-bottom: 5px;
+    text-shadow: 1px 1px #000;
+    border-bottom: 1px solid #78726c;
+    padding-bottom: 3px;
+    width: 100%;
+}
+
+#mobile-controls {
+    display: none;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 120px;
+    z-index: 100;
+}
+
+#attack-button, #map-button {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: rgba(255, 0, 0, 0.5);
+    border: 2px solid #fff;
+    color: white;
+    font-weight: bold;
+    text-align: center;
+    line-height: 60px;
+    user-select: none;
+    touch-action: none;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    letter-spacing: 0.02em;
+    font-size: 17px;
+    filter: drop-shadow(0 2px 8px #111b);
+}
+
+#attack-button {
+    right: 20px;
+    bottom: 20px;
+}
+
+#map-button {
+    right: 90px;
+    bottom: 20px;
+}
+
+#joystick-area {
+    position: absolute;
+    left: 20px;
+    bottom: 20px;
+    width: 120px;
+    height: 120px;
+    background: rgba(26,27,36,0.18);
+    border: 2.4px solid #b28545aa;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    touch-action: none;
+    z-index: 200;
+}
+
+#joystick {
+    position: absolute;
+    width: 50px;
+    height: 50px;
+    background: rgba(240,240,194,0.59);
+    border-radius: 50%;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 23px #efd981bb, 0 2px 8px #2c230f87;
+    border: 2px solid #b28545;
+    pointer-events: none;
+    z-index: 201;
+}
+
+@media (max-width: 800px), (max-height: 600px), (pointer: coarse) {
+    #mobile-controls {
+        display: flex;
+        flex-direction: row;
+        align-items: flex-end;
+        justify-content: space-between;
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 110px;
+        z-index: 100;
+        padding: 0;
+        background: rgba(30,30,32,0.9);
+    }
+    #controls {
+        position: absolute;
+        left: 0;
+        bottom: 124px;
+        right: 0;
+        width: 100%;
+        max-width: 100vw;
+        flex-direction: row;
+        gap: 8px;
+        align-items: flex-end;
+        justify-content: space-between;
+        padding: 0 10px;
+        z-index: 100;
+    }
+    #health-bar {
+        max-width: 110px;
+        min-width: 48px;
+        width: 31vw;
+        margin-bottom: 4px;
+    }
+    #hotbar-container {
+        min-width: 138px;
+        width: 152px;
+        max-width: 98vw;
+    }
+    #hotbar {
+        min-width: 128px;
+        max-width: 168px;
+        height: 44px;
+        padding: 2px 2px 2px 2px;
+    }
+    .hotbar-slot {
+        width: 22px;
+        height: 22px;
+        margin: 1.4px 1.4px 1.4px 1.4px;
+    }
+    .hotbar-item {
+        width: 15px;
+        height: 15px;
+        left: 1px;
+        top: 1px;
+    }
+    #inventory-modal-inner {
+        min-width: 260px;
+        padding: 15px 10px 10px 10px;
+    }
+    
+    #inventory-title {
+        font-size: 17px;
+        width: 98vw;
+        max-width: 250px;
+    }
+    
+    #char-stats {
+        width: 90%;
+        padding: 8px 10px;
+        margin-bottom: 10px;
+    }
+    
+    .stat-row {
+        font-size: 12px;
+        margin-bottom: 4px;
+    }
+    #inventory {
+        min-width: 90px;
+        max-width: 98vw;
+    }
+    .diablo-inv-row {
+        width: 100%;
+    }
+    .inventory-slot {
+        width: 21px;
+        height: 21px;
+        margin: 2px;
+        border-radius: 4px;
+    }
+    .inventory-item {
+        width: 15px;
+        height: 15px;
+        margin: 1px;
+        top: 1px;
+        left: 1px;
+        border-radius: 4px;
+    }
+    .inventory-slot .inv-key {
+        font-size: 8px;
+        left: 2px;
+        bottom: 1px;
+    }
+    .inventory-item.selected {
+        filter: drop-shadow(0 0 4px #efd981) brightness(1.22);
+    }
+    .hotbar-slot .hotbar-key {
+        font-size: 7px;
+        left: 1px;
+        bottom: 1px;
+    }
+    #instructions {
+        display: none;
+    }
+    #attack-button, #map-button {
+        position: static;
+        width: 60px;
+        height: 60px;
+        min-width: 60px;
+        min-height: 60px;
+        border-radius: 50%;
+        margin: 25px 8px 25px 0;
+        box-sizing: border-box;
+    }
+    #attack-button {
+        order: 2;
+        margin-right: 16px;
+    }
+    #map-button {
+        order: 1;
+        margin-right: 0;
+        margin-left: auto;
+        background: rgba(0, 153, 255, 0.5);
+    }
+    #joystick-area {
+        order: 0;
+        position: relative;
+        left: 0;
+        bottom: 0;
+        width: 110px;
+        height: 110px;
+        margin: 0 0 0 8px;
+        background: rgba(255,255,255,0.18);
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    #joystick {
+        width: 48px;
+        height: 48px;
+    }
+}
